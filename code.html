@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colorful Calendar with Events</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      margin: 0;
+      background: linear-gradient(135deg, #c9d6ff, #e2e2e2);
+      color: #333;
+    }
+
+    h1 {
+      margin-top: 20px;
+      color: #1a237e;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      width: 320px;
+      margin: 20px auto;
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .day {
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      background-color: #f3f3f3;
+      transition: all 0.3s;
+    }
+
+    .day:hover {
+      background-color: #90caf9;
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .selected {
+      background-color: #1976d2;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .weekend {
+      background-color: #ffe0e0;
+    }
+
+    .event {
+      margin-top: 20px;
+      padding: 15px;
+      width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #ffffffb3;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .event h3 {
+      margin: 8px 0 4px;
+      font-size: 18px;
+      color: #1a237e;
+    }
+
+    .event p {
+      margin: 0;
+      color: #444;
+    }
+
+    .event-card {
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      color: white;
+      font-weight: 500;
+    }
+
+    .meeting {
+      background-color: #42a5f5;
+    }
+
+    .workshop {
+      background-color: #66bb6a;
+    }
+
+    .personal {
+      background-color: #ab47bc;
+    }
+
+    .holiday {
+      background-color: #ef5350;
+    }
+
+    .fun {
+      background-color: #ffca28;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>📅 Interactive Event Calendar</h1>
+  <h2 id="monthYear"></h2>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="event" id="eventDetails">
+    <p>Click a date to see events.</p>
+  </div>
+
+  <script>
+    const events = [
+      { date: "2025-10-05", title: "🎂 Birthday Party", description: "Friend's birthday celebration", type: "fun" },
+      { date: "2025-10-10", title: "💼 Team Meeting", description: "Monthly progress meeting", type: "meeting" },
+      { date: "2025-10-12", title: "🏖️ Family Picnic", description: "Picnic at the park", type: "personal" },
+      { date: "2025-10-15", title: "📞 Client Call", description: "Discuss design updates", type: "meeting" },
+      { date: "2025-10-20", title: "🧑‍💻 Workshop", description: "React & JavaScript workshop", type: "workshop" },
+      { date: "2025-10-22", title: "🌟 Festival", description: "Local cultural celebration", type: "fun" },
+      { date: "2025-10-24", title: "🎃 Halloween Prep", description: "Decorate office space", type: "fun" },
+      { date: "2025-10-26", title: "🏠 House Cleaning", description: "Deep cleaning before guests arrive", type: "personal" },
+      { date: "2025-10-27", title: "📚 Study Session", description: "Prepare for exams", type: "personal" },
+      { date: "2025-10-31", title: "👻 Halloween Party", description: "Costume event with friends", type: "fun" },
+    ];
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const monthName = today.toLocaleString("default", { month: "long" });
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    document.getElementById("monthYear").textContent = `${monthName} ${year}`;
+    const calendar = document.getElementById("calendar");
+    const eventDetails = document.getElementById("eventDetails");
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, month, day);
+      const dayDiv = document.createElement("div");
+      dayDiv.textContent = day;
+      dayDiv.className = "day";
+
+      const weekday = date.getDay();
+      if (weekday === 0 || weekday === 6) {
+        dayDiv.classList.add("weekend");
+      }
+
+      dayDiv.addEventListener("click", () => {
+        document.querySelectorAll(".day").forEach((d) => d.classList.remove("selected"));
+        dayDiv.classList.add("selected");
+        showEvents(day);
+      });
+
+      calendar.appendChild(dayDiv);
+    }
+
+    function showEvents(day) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const dayEvents = events.filter((event) => event.date === dateStr);
+
+      if (dayEvents.length > 0) {
+        eventDetails.innerHTML = dayEvents
+          .map(
+            (event) =>
+              `<div class="event-card ${event.type}">
+                <h3>${event.title}</h3>
+                <p>${event.description}</p>
+              </div>`
+          )
+          .join("");
+      } else {
+        eventDetails.innerHTML = `<p>No events on this date.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
